@@ -1,0 +1,33 @@
+<script setup lang="ts">
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import RecruiterLayout from '../../layouts/RecruiterLayout.vue';
+import { useT } from '../../lib/i18n';
+const props=defineProps<{user:Record<string,any>;hasCaldavPassword:boolean;hours:Record<string,Array<{start_time:string;end_time:string}>>;feedUrl?:string|null;newToken?:string|null;locales:Record<string,string>;referrals:{link:string;applications:number;hires:number}}>();
+const t=useT();
+const days=[{id:1,label:'Lundi'},{id:2,label:'Mardi'},{id:3,label:'Mercredi'},{id:4,label:'Jeudi'},{id:5,label:'Vendredi'},{id:6,label:'Samedi'},{id:7,label:'Dimanche'}];
+const hourRows=Object.fromEntries(days.map((day)=>[day.id,Array.from({length:2},(_,index)=>({start:props.hours[String(day.id)]?.[index]?.start_time??'',end:props.hours[String(day.id)]?.[index]?.end_time??''}))]));
+const form=useForm({name:props.user.name??'',locale:props.user.locale??'fr',calendar_ics_url:props.user.calendar_ics_url??'',caldav_url:props.user.caldav_url??'',caldav_username:props.user.caldav_username??'',caldav_password:'',password:'',password_confirmation:'',hours:hourRows});
+function save(){form.put('/mon-profil')}
+</script>
+<template>
+  <Head :title="t('Mon profil et mon agenda')" /><RecruiterLayout active="profile">
+    <div class="page-head"><div><p class="eyebrow">{{ t('VOTRE ACTIVITÉ') }}</p><h1>{{ t('Mon profil et mon agenda') }}</h1></div></div>
+    <form class="profile-grid" @submit.prevent="save">
+      <section class="card panel"><div class="grid2"><div class="field"><label for="name">{{ t('Nom') }}</label><input id="name" v-model="form.name" required></div><div class="field"><label for="locale">{{ t('Langue') }}</label><select id="locale" v-model="form.locale"><option v-for="(label,key) in locales" :key="key" :value="key">{{ label }}</option></select></div></div>
+        <div class="grid2"><div class="field"><label for="password">{{ t('Nouveau mot de passe') }} — {{ t('laisser vide pour ne pas changer') }}</label><input id="password" v-model="form.password" type="password" autocomplete="new-password"><small v-if="form.errors.password" class="error">{{ form.errors.password }}</small></div><div class="field"><label for="password_confirmation">{{ t('Confirmation') }}</label><input id="password_confirmation" v-model="form.password_confirmation" type="password" autocomplete="new-password"></div></div>
+        <h2>{{ t('Mes heures de disponibilité pour les entretiens') }}</h2><p class="muted small">{{ t('Deux plages possibles par jour. Les créneaux proposés aux candidats se trouvent uniquement dans ces plages.') }}</p>
+        <div v-for="day in days" :key="day.id" class="day-row"><b>{{ t(day.label) }}</b><template v-for="(range,index) in form.hours[day.id]" :key="index"><label class="sr-only" :for="`from-${day.id}-${index}`">{{ t(day.label) }} {{ t('début') }} {{ index+1 }}</label><input :id="`from-${day.id}-${index}`" v-model="range.start" type="time"><span>{{ t('à') }}</span><label class="sr-only" :for="`to-${day.id}-${index}`">{{ t(day.label) }} {{ t('fin') }} {{ index+1 }}</label><input :id="`to-${day.id}-${index}`" v-model="range.end" type="time"></template></div>
+      </section>
+      <aside class="card panel"><h2>{{ t('Agenda externe') }}</h2><div class="field"><label for="ics">{{ t('Lien iCalendar de mon agenda') }}</label><input id="ics" v-model="form.calendar_ics_url" type="url" placeholder="https://..."><small v-if="form.errors.calendar_ics_url" class="error">{{ form.errors.calendar_ics_url }}</small></div><p class="muted small">{{ t('Les rendez-vous déjà pris sont lus pour ne pas proposer un créneau occupé.') }}</p>
+        <div class="block"><h3>{{ t('Synchronisation CalDAV') }}</h3><p class="muted small">{{ t('Les disponibilités sont lues dans votre agenda et les entretiens confirmés y sont inscrits.') }}</p><div class="field"><label for="caldav_url">{{ t('Adresse de votre calendrier CalDAV') }}</label><input id="caldav_url" v-model="form.caldav_url" type="url" placeholder="https://..."><small v-if="form.errors.caldav_url" class="error">{{ form.errors.caldav_url }}</small></div><div class="grid2"><div class="field"><label for="caldav_username">{{ t('Identifiant') }}</label><input id="caldav_username" v-model="form.caldav_username" autocomplete="off"></div><div class="field"><label for="caldav_password">{{ t('Mot de passe d’application') }}</label><input id="caldav_password" v-model="form.caldav_password" type="password" autocomplete="new-password" :placeholder="hasCaldavPassword?'••••••••':''"></div></div></div>
+        <div v-if="feedUrl" class="field block"><label for="feed">{{ t('Mes entretiens TalentHub dans mon agenda') }}</label><input id="feed" :value="feedUrl" readonly @click="($event.target as HTMLInputElement).select()"><p class="muted small">{{ t('Cette adresse est secrète : ne la partagez pas.') }}</p></div>
+      </aside>
+      <div class="form-actions"><button class="button" :disabled="form.processing">{{ t('Enregistrer') }}</button></div>
+    </form>
+    <section class="card panel lower"><h2>{{ t('Parrainage') }}</h2><p class="muted">{{ t('Partagez ce lien : les candidatures reçues par son intermédiaire sont rattachées à vous.') }}</p><div class="field"><input :value="referrals.link" readonly @click="($event.target as HTMLInputElement).select()"></div><p>{{ referrals.applications }} {{ t('candidature(s) parrainée(s)') }}, {{ referrals.hires }} {{ t('embauche(s)') }}</p></section>
+    <section class="card panel lower"><h2>{{ t('Accès à l’API') }}</h2><p class="muted">{{ t('Un jeton permet à un autre logiciel de lire vos offres et candidatures. Il est valable 90 jours.') }} <code>/api/v1</code></p><p v-if="newToken" class="token"><b>{{ t('Copiez ce jeton maintenant : il ne sera plus affiché.') }}</b><br><code>{{ newToken }}</code></p><button class="button quiet" @click="useForm({}).post('/mon-profil/jeton')">{{ t('Générer un jeton') }}</button></section>
+  </RecruiterLayout>
+</template>
+<style scoped>
+.profile-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.8fr);gap:16px}.panel{padding:20px}.day-row{display:grid;grid-template-columns:78px 1fr 20px 1fr 20px;gap:7px;align-items:center;border-bottom:1px dotted var(--line);padding:6px 0}.day-row input{min-width:0}.block{margin-top:22px}.form-actions{grid-column:1/-1}.lower{margin-top:16px}.token{padding:12px;background:#f1f8f5;border:1px solid #cce1da;overflow-wrap:anywhere}.error{display:block;color:#a31239}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:850px){.profile-grid{grid-template-columns:1fr}}
+</style>

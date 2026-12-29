@@ -1,0 +1,166 @@
+openapi: 3.0.3
+info:
+  title: TalentHub API
+  version: 1.0.0
+  description: >
+    API REST JSON de TalentHub. Chaque jeton appartient à un utilisateur et ne voit que les données
+    de son entreprise. Les erreurs ont toutes la forme {"error": {"code", "message", "details"}}.
+servers:
+  - url: /api/v1
+security:
+  - bearer: []
+paths:
+  /auth/token:
+    post:
+      summary: Obtenir un jeton d'accès JWT (15 minutes) et un jeton de renouvellement (30 jours)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [email, password], properties: {email: {type: string}, password: {type: string}}}
+      responses:
+        '200': {description: "access_token, refresh_token, expires_in"}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+  /auth/refresh:
+    post:
+      summary: Renouveler les jetons (rotation, la réutilisation d'un jeton consommé révoque la session)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [refresh_token], properties: {refresh_token: {type: string}}}
+      responses:
+        '200': {description: Nouveaux jetons}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+  /offers/{id}/applications:
+    post:
+      summary: Déposer une candidature depuis un canal externe (la provenance est conservée)
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, source, consent]
+              properties:
+                name: {type: string}
+                email: {type: string}
+                phone: {type: string}
+                city: {type: string}
+                skills: {type: string}
+                source: {type: string, enum: [site_carriere, rekrute, emploi_ma, linkedin, cooptation, autre]}
+                consent: {type: boolean}
+      responses:
+        '201':
+          description: Candidature créée
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      application_id: {type: integer}
+                      existing: {type: boolean}
+                      tracking_url: {type: string, format: uri}
+                      candidate_portal_url: {type: string, format: uri}
+        '200':
+          description: Candidature déjà existante
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      application_id: {type: integer}
+                      existing: {type: boolean}
+                      tracking_url: {type: string, format: uri}
+                      candidate_portal_url: {type: string, format: uri}
+  /me:
+    get:
+      summary: Utilisateur du jeton
+      responses:
+        '200': {description: Utilisateur}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+  /offers:
+    get:
+      summary: Lister les offres
+      parameters:
+        - {name: 'filter[status]', in: query, schema: {type: string, enum: [draft, pending_approval, published, closed, archived]}}
+        - {name: sort, in: query, schema: {type: string, enum: [created_at, -created_at, title, -title, published_at, -published_at, closes_at, -closes_at]}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+        - {name: per_page, in: query, schema: {type: integer, maximum: 100, default: 20}}
+      responses:
+        '200': {description: Page d'offres}
+    post:
+      summary: Créer une offre en brouillon
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, description, contract_type]
+              properties:
+                title: {type: string}
+                description: {type: string}
+                location: {type: string}
+                contract_type: {type: string, enum: [CDI, CDD, Stage, Freelance, Alternance]}
+                salary_min: {type: integer}
+                salary_max: {type: integer}
+                skills: {type: array, items: {type: string}}
+      responses:
+        '201': {description: Offre créée}
+        '422': {$ref: '#/components/responses/Validation'}
+  /offers/{id}:
+    get:
+      summary: Détail d'une offre avec ses critères
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: Offre}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /applications:
+    get:
+      summary: Lister les candidatures
+      parameters:
+        - {name: offer_id, in: query, schema: {type: integer}}
+        - {name: stage_id, in: query, schema: {type: integer}}
+        - {name: status, in: query, schema: {type: string, enum: [active, rejected, hired, withdrawn, duplicate]}}
+        - {name: min_score, in: query, schema: {type: number}}
+        - {name: sort, in: query, schema: {type: string, enum: [score, -score, applied_at, -applied_at]}}
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: per_page, in: query, schema: {type: integer, maximum: 100}}
+      responses:
+        '200': {description: Page de candidatures}
+  /applications/{id}:
+    get:
+      summary: Détail d'une candidature, avec l'explication du score
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: Candidature}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /applications/{id}/move:
+    post:
+      summary: Déplacer une candidature vers une étape de son offre
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [stage_id], properties: {stage_id: {type: integer}}}
+      responses:
+        '200': {description: Candidature mise à jour}
+        '422': {$ref: '#/components/responses/Validation'}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer}
+  responses:
+    Unauthenticated: {description: Jeton absent, invalide ou expiré}
+    NotFound: {description: Ressource introuvable ou appartenant à une autre entreprise}
+    Validation: {description: Données invalides}

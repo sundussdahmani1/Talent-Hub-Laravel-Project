@@ -1,0 +1,50 @@
+# Dépendances et sorties de build
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+
+# Environnement et secrets
+.env
+.env.backup
+.env.production
+*.pem
+auth.json
+
+# Fichiers privés de l'application (CV chiffrés, pièces jointes, journaux, cache)
+/storage/app/private/*
+/storage/app/public/*
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/framework/testing/*
+/storage/logs/*
+!/storage/app/private/.gitignore
+!/storage/app/public/.gitignore
+!/storage/framework/cache/data/.gitignore
+!/storage/framework/sessions/.gitignore
+!/storage/framework/views/.gitignore
+!/storage/logs/.gitignore
+
+# Base de données locale et tests
+/database/*.sqlite
+/database/*.sqlite-journal
+.phpunit.result.cache
+/coverage
+/test-results/
+/playwright-report/
+.playwright-browsers/
+.cahier-extrait.txt
+
+# Outils et systèmes
+.idea/
+.vscode/
+.fleet/
+.DS_Store
+Thumbs.db
+*.log
+Homestead.json
+Homestead.yaml

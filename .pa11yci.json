@@ -1,0 +1,10 @@
+{
+  "defaults": { "standard": "WCAG2AA", "timeout": 30000 },
+  "urls": [
+    "http://127.0.0.1:8000/",
+    "http://127.0.0.1:8000/connexion",
+    "http://127.0.0.1:8000/inscription",
+    "http://127.0.0.1:8000/c/atlas-digital",
+    "http://127.0.0.1:8000/c/atlas-digital/offres/developpeur-laravel"
+  ]
+}

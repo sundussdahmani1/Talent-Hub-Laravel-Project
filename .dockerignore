@@ -1,0 +1,14 @@
+.git
+.github
+vendor
+node_modules
+.playwright-browsers
+test-results
+playwright-report
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+.env
+.cahier-extrait.txt
+database/*.sqlite
