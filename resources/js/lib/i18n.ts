@@ -1,4 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
+import enCatalog from '../../../lang/en.json';
+import arCatalog from '../../../lang/ar.json';
 
 type Locale = 'fr' | 'en' | 'ar';
 const messages: Record<string, Record<Locale, string>> = {
@@ -192,7 +194,8 @@ export function useT() {
   const page = usePage<{ locale?: string }>();
   return (key: string, replacements?: Record<string, string | number>): string => {
     const locale = (page.props.locale ?? 'fr') as Locale;
-    const translated = messages[key]?.[locale] ?? key;
+    const catalog = locale === 'ar' ? arCatalog : locale === 'en' ? enCatalog : undefined;
+    const translated = catalog?.[key as keyof typeof catalog] ?? messages[key]?.[locale] ?? key;
     return Object.entries(replacements ?? {}).reduce((text, [name, value]) => text.replaceAll(`:${name}`, String(value)), translated);
   };
 }

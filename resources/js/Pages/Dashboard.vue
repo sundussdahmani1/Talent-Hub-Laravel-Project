@@ -27,7 +27,7 @@ const labels: Record<string, string> = {
       <div><p class="eyebrow">{{ t('VOTRE ACTIVITÉ') }}</p><h1>{{ t('Tableau de bord') }}</h1><p class="muted">{{ t('Où en sont vos recrutements aujourd’hui.') }}</p></div>
       <Link class="button" href="/offres/nouvelle">{{ t('Nouvelle offre') }}</Link>
     </div>
-    <section class="kpis" aria-label="Indicateurs de recrutement">
+    <section class="kpis" :aria-label="t('Indicateurs de recrutement')">
       <article v-for="(label, key) in labels" :key="key" class="card metric">
         <span class="muted">{{ label }}</span><strong>{{ data.kpis[key] ?? '-' }}</strong>
       </article>

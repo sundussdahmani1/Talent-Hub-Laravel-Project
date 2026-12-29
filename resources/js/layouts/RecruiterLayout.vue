@@ -32,11 +32,11 @@ const nav = computed(() => {
   <div class="shell">
     <aside class="sidebar">
       <Link href="/tableau-de-bord" class="brand"><img :src="'/img/logo-hd.png'" alt="TalentHub" /></Link>
-      <p class="nav-caption">ESPACE RECRUTEUR</p>
+      <p class="nav-caption">{{ t('ESPACE RECRUTEUR') }}</p>
       <button class="nav-toggle" type="button" :aria-expanded="ui.mobileNavigationOpen" @click="ui.toggleNavigation()">{{ ui.mobileNavigationOpen ? t('Fermer') : t('Menu') }}</button>
       <nav :class="{ 'nav-open': ui.mobileNavigationOpen }" :aria-label="t('Navigation principale')"><Link v-for="item in nav" :key="item[0]" :href="item[2]!" :class="{ active: active === item[0] }" @click="ui.closeNavigation()">{{ item[1] }}</Link></nav>
       <div class="side-foot">{{ page.props.company?.name ?? 'TalentHub' }}</div>
     </aside>
-    <main class="main"><header class="topbar"><span>{{ page.props.auth?.user?.name ?? 'Espace recruteur' }}</span><nav class="locale-select" aria-label="Language"><Link v-for="locale in ['fr', 'en', 'ar']" :key="locale" :href="'/langue/' + locale" :aria-current="page.props.locale === locale ? 'page' : undefined">{{ locale.toUpperCase() }}</Link></nav><form method="post" action="/deconnexion"><input type="hidden" name="_token" :value="page.props.csrf_token as string" /><button class="text-button">{{ t('Déconnexion') }}</button></form></header><div class="content"><slot /></div></main>
+    <main class="main"><header class="topbar"><span>{{ page.props.auth?.user?.name ?? t('Espace recruteur') }}</span><nav class="locale-select" :aria-label="t('Langue')"><Link v-for="locale in ['fr', 'en', 'ar']" :key="locale" :href="'/langue/' + locale" :aria-current="page.props.locale === locale ? 'page' : undefined">{{ locale.toUpperCase() }}</Link></nav><form method="post" action="/deconnexion"><input type="hidden" name="_token" :value="page.props.csrf_token as string" /><button class="text-button">{{ t('Déconnexion') }}</button></form></header><div class="content"><slot /></div></main>
   </div>
 </template>

@@ -1,5 +1,7 @@
 # TalentHub
 
+![Écran de connexion TalentHub](public/img/talenthub-login.png)
+
 TalentHub est une plateforme de recrutement multi-entreprises construite avec Laravel 12, PHP 8.4.1+, Inertia, Vue 3 et TypeScript. Les pages carrière et le portail candidat sont rendus côté serveur. L’espace recruteur utilise des pages Vue pour les listes, détails et formulaires métier; les pages d’administration internes conservées en Blade restent distinctes du parcours recruteur.
 
 ![TalentHub](public/img/logo.png)
@@ -74,8 +76,9 @@ Lancez les tests PHP avec `php artisan test`, les tests unitaires frontend avec 
 La conformité à 100 % n’est pas certifiée. Le code et les essais locaux couvrent une grande partie du périmètre, mais les critères de recette suivants restent ouverts :
 
 - **Application monopage du recruteur :** les pages de détail des offres, candidatures et candidats, ainsi que les formulaires de configuration de l’entreprise et du profil, sont désormais des composants Vue natifs via Inertia. Les pages carrière publiques restent rendues côté serveur comme demandé.
+- **Langues :** les interfaces Vue et Blade sont traduites en français, anglais et arabe. Les écrans recruteur passent en RTL en arabe. Les noms, descriptions et autres contenus saisis par les utilisateurs restent dans la langue dans laquelle ils ont été saisis.
 - **Pertinence du matching :** le cahier demande un jeu de 500 CV annotés, traités en moins de 10 minutes, et un objectif de pertinence d’au moins 80 % des profils retenus dans le premier tiers. Il ne précise pas que les CV doivent être réels ni que les annotations doivent être humaines. Le jeu fourni reste donc synthétique et permet de vérifier le critère sur ce jeu; son résultat ne démontre pas à lui seul la pertinence métier sur des CV réels. Voir `docs/scoring.md`.
 - **Performance à l’échelle :** sur Docker Desktop local (12 CPU, 4,25 Gio attribués), le banc Meilisearch a indexé 5 millions de documents synthétiques; le p95 de 100 recherches était de 31,86 ms, sous la cible de 800 ms. Avec PHP-FPM réglé à 16 processus et six workers Redis, le parcours k6 a tenu 50 candidatures par seconde pendant deux minutes : 6 001 contrôles réussis, zéro itération perdue, zéro échec HTTP, p95 de 87,04 ms; la file était vide après le test. Ces chiffres décrivent cette recette locale et ses données synthétiques; ils ne certifient pas une capacité de production ni la pertinence métier.
-- **Autres essais de recette :** les contrôles locaux passent : 56 tests PHP (302 assertions), Pint, build Vue/TypeScript, 2 tests Vitest, parcours Playwright couvrant les écrans recruteur convertis et audit Pa11y WCAG 2.1 AA (5 pages publiques, 0 erreur). Le workflow GitHub Actions complet n’a pas été lancé sur GitHub. Les intégrations avec des services externes et leur configuration réelle restent à valider dans l’environnement de recette.
+- **Autres essais de recette :** les contrôles locaux passent : 56 tests PHP (302 assertions), build Vue/TypeScript et 2 tests Vitest. Les parcours Playwright, Pa11y et Docker doivent encore être confirmés verts sur le dernier workflow GitHub après les correctifs CI. Les intégrations avec des services externes et leur configuration réelle restent à valider dans l’environnement de recette.
 
 La politique de conservation, l’architecture, le scoring, l’exploitation et l’API sont documentés dans `docs/retention.md`, `docs/architecture.md`, `docs/scoring.md`, `docs/operations.md` et `docs/openapi.yaml`.
