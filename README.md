@@ -33,7 +33,7 @@ docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate --seed
 ```
 
-L’application est disponible sur le port 8080. MinIO utilise les ports 9000 et 9001; Mailpit utilise le port 8025. Meilisearch est accessible aux conteneurs sur `http://meilisearch:7700`; ne l’exposez pas sur un réseau public.
+L’application est disponible sur le port 8080. RustFS utilise les ports 9000 et 9001; Mailpit utilise le port 8025. Meilisearch est accessible aux conteneurs sur `http://meilisearch:7700`; ne l’exposez pas sur un réseau public.
 
 Si la base contient déjà des candidats, activez Meilisearch puis lancez `php artisan talenthub:reindex`. L’indexation est asynchrone et crée un index par entreprise (`talenthub_company_{id}`). L’index SQL reste disponible en solution de repli. Sauvegardez le volume `meili_data` avec la base. La commande `php artisan talenthub:benchmark-search --count=5000000 --sample=100 --cleanup` mesure la latence de recherche sur des données synthétiques; elle ne mesure ni la pertinence réelle ni la latence complète d’une page.
 

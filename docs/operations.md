@@ -5,7 +5,7 @@
 | Environnement | Fichier modèle | Usage |
 |---|---|---|
 | Développement | `.env.example.dev` | Poste local, SQLite, e-mails dans le journal, tout en synchrone |
-| Recette | `.env.example.recette` | Serveur de test : MySQL, Redis, MinIO, Mailpit, limite de débit relevée pour les tests de charge |
+| Recette | `.env.example.recette` | Serveur de test : MySQL, Redis, RustFS compatible S3, Mailpit, limite de débit relevée pour les tests de charge |
 | Production | `.env.example.production` | MySQL ou PostgreSQL, Redis, S3, SMTP réel, `APP_DEBUG=false` |
 
 ## Démarrage avec Docker
@@ -18,7 +18,7 @@ docker compose exec app php artisan migrate --seed
 ```
 
 Services : application (nginx + php-fpm), `worker` (file d'attente), `scheduler` (tâches planifiées), MySQL 8, Redis 7,
-MinIO (stockage S3), Mailpit (boîte de réception de test, port 8025).
+RustFS compatible S3 (ports 9000 et 9001), Mailpit (boîte de réception de test, port 8025).
 
 ## Tâches planifiées
 

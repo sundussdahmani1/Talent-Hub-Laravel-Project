@@ -59,7 +59,7 @@ alertes de quota. En développement, `QUEUE_CONNECTION=sync` exécute tout immé
 ## Données et infrastructure
 
 MySQL 8 ou PostgreSQL 15 (SQLite en développement). Redis pour le cache, les files et les verrous (`CACHE_STORE=redis`,
-`QUEUE_CONNECTION=redis`). Stockage objets compatible S3 : `TALENTHUB_DISK=s3` (MinIO en local). Conteneurs : `Dockerfile`
+`QUEUE_CONNECTION=redis`). Stockage objets compatible S3 : `TALENTHUB_DISK=s3` (RustFS en recette). Conteneurs : `Dockerfile`
 et `docker-compose.yml`. Intégration continue : `.github/workflows/ci.yml`. Trois environnements types :
 `.env.example.dev`, `.env.example.recette`, `.env.example.production`.
 

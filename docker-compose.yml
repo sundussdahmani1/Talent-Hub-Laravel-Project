@@ -1,4 +1,4 @@
-# Environnement de recette complet : application, file d'attente, planificateur, MySQL, Redis, MinIO (S3) et Mailpit.
+# Environnement de recette complet : application, file d'attente, planificateur, MySQL, Redis, RustFS (S3) et Mailpit.
 # Démarrage : cp .env.example.recette .env && docker compose up -d --build
 x-app: &app
   build: .
@@ -9,7 +9,7 @@ x-app: &app
     db: { condition: service_healthy }
     redis: { condition: service_started }
     meilisearch: { condition: service_started }
-    minio-init: { condition: service_completed_successfully }
+    minio: { condition: service_healthy }
 
 services:
   app:
@@ -18,7 +18,7 @@ services:
       db: { condition: service_healthy }
       redis: { condition: service_started }
       meilisearch: { condition: service_started }
-      minio-init: { condition: service_completed_successfully }
+      minio: { condition: service_healthy }
   web:
     image: nginx:1.27-alpine
     ports: ["8080:80"]
@@ -47,22 +47,29 @@ services:
   redis:
     image: redis:7-alpine
   minio:
-    image: quay.io/minio/minio:latest
-    command: server /data --console-address ":9001"
+    image: rustfs/rustfs:latest
+    command: ["server", "/data", "--console-enable", "--console-address", ":9001"]
     environment:
-      MINIO_ROOT_USER: "${MINIO_ROOT_USER:-minio}"
-      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:-minio12345}"
+      RUSTFS_ACCESS_KEY: "${AWS_ACCESS_KEY_ID:-minio}"
+      RUSTFS_SECRET_KEY: "${AWS_SECRET_ACCESS_KEY:-minio12345}"
+      RUSTFS_BOOTSTRAP_ENDPOINT: http://127.0.0.1:9000
     ports: ["9000:9000", "9001:9001"]
+    volumes:
+      - objects:/data
+      - ./docker/rustfs-bootstrap:/etc/rustfs/bootstrap:ro
+    depends_on:
+      rustfs-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+  rustfs-init:
+    image: busybox:1.36
     volumes: [objects:/data]
-  minio-init:
-    image: quay.io/minio/mc:latest
-    depends_on: [minio]
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minio}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minio12345}
-      AWS_BUCKET: ${AWS_BUCKET:-talenthub}
-    entrypoint: ["/bin/sh", "-c"]
-    command: "until mc alias set talenthub http://minio:9000 $$MINIO_ROOT_USER $$MINIO_ROOT_PASSWORD; do sleep 2; done; mc mb --ignore-existing talenthub/$$AWS_BUCKET"
+    user: "0:0"
+    command: ["sh", "-c", "chown -R 10001:10001 /data"]
   mailpit:
     image: axllent/mailpit
     ports: ["8025:8025"]
