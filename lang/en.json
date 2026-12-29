@@ -836,5 +836,8 @@
  "Candidature envoyée": "Application sent",
  "Ouvrir le suivi": "Open application tracking",
  "Cet espace est privé. Conservez ce lien et ne le partagez pas.": "This workspace is private. Keep this link and do not share it.",
- "Voir toutes mes candidatures chez": "View all my applications at"
+ "Voir toutes mes candidatures chez": "View all my applications at",
+ "offers": "offers",
+ "users": "users",
+ "applications": "applications"
 }

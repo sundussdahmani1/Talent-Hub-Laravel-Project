@@ -165,7 +165,7 @@ td a { color: var(--ink, #1d2042); text-decoration-color: var(--gold, #b8862b); 
   .app-filters { display: grid; grid-template-columns: 1fr 1fr; }
   .bulk-tools { align-items: flex-start; flex-direction: column; }
 }
-html[dir=rtl] .shell { grid-template-columns: minmax(0, 1fr) 248px; }
+html[dir=rtl] .shell { grid-template-columns: 248px minmax(0, 1fr); }
 html[dir=rtl] .brand img { object-position: right; }
 html[dir=rtl] table { text-align: right; }
 html[dir=rtl] .topbar { flex-direction: row-reverse; }

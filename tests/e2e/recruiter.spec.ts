@@ -48,4 +48,16 @@ test('recruiter moves through the Vue dashboard, offers, applications and candid
   await expect(page.getByRole('heading', { name: 'Journal d’audit' })).toBeVisible();
   await page.getByRole('link', { name: 'Équité' }).click();
   await expect(page.getByRole('heading', { name: 'Équité du classement' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Tableau de bord' }).click();
+  await page.waitForURL(/tableau-de-bord/);
+  await page.locator('.locale-select a[href$="/langue/en"]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+
+  await page.locator('.locale-select a[href$="/langue/ar"]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByRole('heading', { name: 'لوحة القيادة' })).toBeVisible();
 });

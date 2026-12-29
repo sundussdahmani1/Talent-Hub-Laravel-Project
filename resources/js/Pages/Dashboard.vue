@@ -37,7 +37,7 @@ const labels: Record<string, string> = {
         <h2>{{ t('Entonnoir de recrutement') }}</h2>
         <p class="muted">{{ t('Candidatures ayant atteint chaque étape') }}</p>
         <div v-for="row in data.funnel" :key="row.label" class="funnel-row">
-          <span>{{ row.label }}</span><div class="track"><i :style="{ width: `${Math.min(100, row.count / Math.max(1, data.funnel[0]?.count ?? 1) * 100)}%` }" /></div><b>{{ row.count }}</b>
+          <span>{{ t(row.label) }}</span><div class="track"><i :style="{ width: `${Math.min(100, row.count / Math.max(1, data.funnel[0]?.count ?? 1) * 100)}%` }" /></div><b>{{ row.count }}</b>
         </div>
       </section>
       <section class="card">
@@ -48,7 +48,7 @@ const labels: Record<string, string> = {
     </div>
     <section class="card plan">
       <h2>{{ t('Utilisation du plan') }}</h2>
-      <div v-for="(item, key) in usage" :key="key" class="usage-row"><span>{{ key }}</span><span>{{ item.used }} / {{ item.limit ?? t('illimité') }}</span></div>
+      <div v-for="(item, key) in usage" :key="key" class="usage-row"><span>{{ t(key) }}</span><span>{{ item.used }} / {{ item.limit ?? t('illimité') }}</span></div>
     </section>
   </RecruiterLayout>
 </template>

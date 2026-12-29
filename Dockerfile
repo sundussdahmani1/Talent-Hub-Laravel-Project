@@ -9,6 +9,7 @@ WORKDIR /app
 COPY package*.json vite.config.ts tsconfig.json ./
 RUN npm ci
 COPY resources ./resources
+COPY lang ./lang
 COPY public ./public
 RUN npm run build
 

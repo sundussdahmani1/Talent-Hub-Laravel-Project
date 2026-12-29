@@ -33,6 +33,11 @@ class HomeController extends Controller
             }
         }
 
+        $returnTo = $request->query('return');
+        if (is_string($returnTo) && str_starts_with($returnTo, '/') && ! str_starts_with($returnTo, '//') && ! preg_match('/[\r\n]/', $returnTo)) {
+            return redirect()->to($returnTo);
+        }
+
         return redirect()->back(fallback: route('home'));
     }
 }

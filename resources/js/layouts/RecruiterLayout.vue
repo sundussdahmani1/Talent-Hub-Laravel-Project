@@ -9,6 +9,10 @@ const ui = useUiStore();
 const page = usePage<{ auth?: { user?: { name: string; role?: string } }; company?: { name: string; type?: string }; csrf_token?: string }>();
 const role = page.props.auth?.user?.role ?? '';
 const isServiceAdmin = role === 'service_admin' && !page.props.company;
+function switchLocale(locale: string) {
+  const returnTo = window.location.pathname + window.location.search;
+  window.location.assign(`/langue/${locale}?return=${encodeURIComponent(returnTo)}`);
+}
 const nav = computed(() => {
   if (isServiceAdmin) return [['admin', 'Entreprises clientes', '/console']];
   const items = [
@@ -37,6 +41,6 @@ const nav = computed(() => {
       <nav :class="{ 'nav-open': ui.mobileNavigationOpen }" :aria-label="t('Navigation principale')"><Link v-for="item in nav" :key="item[0]" :href="item[2]!" :class="{ active: active === item[0] }" @click="ui.closeNavigation()">{{ item[1] }}</Link></nav>
       <div class="side-foot">{{ page.props.company?.name ?? 'TalentHub' }}</div>
     </aside>
-    <main class="main"><header class="topbar"><span>{{ page.props.auth?.user?.name ?? t('Espace recruteur') }}</span><nav class="locale-select" :aria-label="t('Langue')"><Link v-for="locale in ['fr', 'en', 'ar']" :key="locale" :href="'/langue/' + locale" :aria-current="page.props.locale === locale ? 'page' : undefined">{{ locale.toUpperCase() }}</Link></nav><form method="post" action="/deconnexion"><input type="hidden" name="_token" :value="page.props.csrf_token as string" /><button class="text-button">{{ t('Déconnexion') }}</button></form></header><div class="content"><slot /></div></main>
+    <main class="main"><header class="topbar"><span>{{ page.props.auth?.user?.name ?? t('Espace recruteur') }}</span><nav class="locale-select" :aria-label="t('Langue')"><a v-for="locale in ['fr', 'en', 'ar']" :key="locale" :href="'/langue/' + locale" :aria-current="page.props.locale === locale ? 'page' : undefined" @click.prevent="switchLocale(locale)">{{ locale.toUpperCase() }}</a></nav><form method="post" action="/deconnexion"><input type="hidden" name="_token" :value="page.props.csrf_token as string" /><button class="text-button">{{ t('Déconnexion') }}</button></form></header><div class="content"><slot /></div></main>
   </div>
 </template>
