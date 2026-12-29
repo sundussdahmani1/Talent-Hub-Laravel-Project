@@ -15,7 +15,7 @@ test('recruiter moves through the Vue dashboard, offers, applications and candid
   const offerTitle = await page.locator('h1').innerText();
   await page.getByRole('link', { name: 'Fiche de l’offre' }).click();
   await expect(page.getByRole('heading', { name: offerTitle })).toBeVisible();
-  await page.getByRole('link', { name: /candidatures/i }).first().click();
+  await page.locator('.page-head').getByRole('link', { name: 'Voir les candidatures' }).click();
   await expect(page.locator('.pipeline')).toBeVisible();
   const candidateLink = page.locator('.pipeline a[href^="/candidatures/"]').first();
   const candidateName = await candidateLink.innerText();

@@ -21,6 +21,7 @@ COPY --from=vendor /app/vendor ./vendor
 COPY . .
 COPY --from=frontend /app/public/build ./public/build
 RUN rm -f bootstrap/cache/packages.php bootstrap/cache/services.php \
+    && mkdir -p storage/app/private storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 ENV TALENTHUB_TESSERACT=/usr/bin/tesseract
 USER www-data
