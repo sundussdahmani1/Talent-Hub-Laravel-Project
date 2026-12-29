@@ -64,17 +64,3 @@ Mot de passe commun : `talenthub-demo`.
 | `admin@talenthub.test` | Administrateur du service |
 
 Page carrière d’Atlas : `http://localhost:8000/c/atlas-digital`.
-
-## Exploitation et vérifications
-
-En production, planifiez `php artisan schedule:run` chaque minute et exécutez un worker avec `php artisan queue:work`. Les commandes disponibles comprennent `talenthub:purge`, `talenthub:remind`, `talenthub:close-expired`, `talenthub:check-conflicts`, `talenthub:bill`, `talenthub:quota-alerts`, `talenthub:reindex`, `talenthub:make-dataset`, `talenthub:benchmark` et `talenthub:benchmark-search`.
-
-Lancez les tests PHP avec `php artisan test`, les tests unitaires frontend avec `npm test` et le parcours navigateur avec `npm run test:e2e`. La couverture backend inclut notamment l’isolation entre entreprises, le suivi des candidatures, la conservation des données, les rôles, l’analyse de CV, les jetons JWT, le matching, les doublons et la planification des entretiens.
-
-## Vérifications récentes
-
-Les dernières vérifications automatisées enregistrées passent : 58 tests PHP (308 assertions), build Vue/TypeScript, 2 tests Vitest, parcours Playwright avec changement FR/EN/AR, audit Pa11y sur 5 pages sans erreur et build Docker. Le workflow GitHub Actions a réussi pour `tests`, `e2e`, `accessibility` et `docker`.
-
-Le 29 décembre 2026, un test isolé a confirmé l’envoi d’un courriel Laravel vers Mailpit. Le message a été reçu puis supprimé. Le disque S3 de Laravel a aussi réussi une écriture, une lecture et une suppression avec un serveur S3Mock temporaire. Cela vérifie l’adaptateur S3, mais pas MinIO lui-même : Docker n’a pas pu récupérer l’image MinIO depuis les registres disponibles. Le `.env` et les conteneurs existants n’ont pas été modifiés.
-
-La politique de conservation, l’architecture, le scoring, l’exploitation et l’API sont documentés dans `docs/retention.md`, `docs/architecture.md`, `docs/scoring.md`, `docs/operations.md` et `docs/openapi.yaml`.
