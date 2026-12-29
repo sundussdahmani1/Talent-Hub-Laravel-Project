@@ -3,7 +3,7 @@ import { completionPercent, displayCount } from './format';
 
 describe('dashboard formatting', () => {
   it('shows missing counts as a dash and formats numeric counts in French', () => {
-    expect(displayCount(null)).toBe('—');
+    expect(displayCount(null)).toBe('-');
     expect(displayCount(1250)).toBe('1 250');
   });
 

@@ -7,7 +7,7 @@
 @else
     <div class="table-wrap"><table class="ledger"><thead><tr><th>{{ __('Poste') }}</th><th>{{ __('Candidature envoyée') }}</th><th>{{ __('Statut') }}</th><th>{{ __('Étape') }}</th><th></th></tr></thead><tbody>
     @foreach ($applications as $application)
-        <tr><td><b>{{ $application->offer->title }}</b></td><td>{{ local_time($application->applied_at, 'd/m/Y') }}</td><td>{{ __(plain_status($application->status)) }}</td><td>{{ $application->stage ? __($application->stage->name) : '—' }}</td><td><a class="btn small" href="{{ route('portal.show', $application->tracking_token) }}">{{ __('Ouvrir le suivi') }}</a></td></tr>
+        <tr><td><b>{{ $application->offer->title }}</b></td><td>{{ local_time($application->applied_at, 'd/m/Y') }}</td><td>{{ __(plain_status($application->status)) }}</td><td>{{ $application->stage ? __($application->stage->name) : '-' }}</td><td><a class="btn small" href="{{ route('portal.show', $application->tracking_token) }}">{{ __('Ouvrir le suivi') }}</a></td></tr>
     @endforeach
     </tbody></table></div>
 @endif

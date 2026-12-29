@@ -29,7 +29,7 @@ const labels: Record<string, string> = {
     </div>
     <section class="kpis" aria-label="Indicateurs de recrutement">
       <article v-for="(label, key) in labels" :key="key" class="card metric">
-        <span class="muted">{{ label }}</span><strong>{{ data.kpis[key] ?? '—' }}</strong>
+        <span class="muted">{{ label }}</span><strong>{{ data.kpis[key] ?? '-' }}</strong>
       </article>
     </section>
     <div class="columns">

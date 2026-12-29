@@ -1,5 +1,5 @@
 export function displayCount(value: number | null | undefined): string {
-  return value === null || value === undefined ? '—' : new Intl.NumberFormat('fr-FR').format(value);
+  return value === null || value === undefined ? '-' : new Intl.NumberFormat('fr-FR').format(value);
 }
 
 export function completionPercent(used: number, limit: number | null): number | null {

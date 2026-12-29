@@ -9,7 +9,7 @@ type Interview = {
 };
 defineProps<{ confirmed: Interview[]; proposed: Interview[] }>();
 const t = useT();
-const date = (value?: string) => value ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : '—';
+const date = (value?: string) => value ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : '-';
 </script>
 
 <template>

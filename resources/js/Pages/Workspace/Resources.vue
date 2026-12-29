@@ -43,7 +43,7 @@ const kinds = [
 const roles = [
   ['company_admin', 'Administrateur'], ['recruiter', 'Recruteur'], ['manager', 'Responsable de recrutement'], ['agency', 'Cabinet de recrutement'],
 ];
-const formatDate = (value: string | null) => value ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : '—';
+const formatDate = (value: string | null) => value ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : '-';
 const roleName = (value: string) => roles.find(([key]) => key === value)?.[1] ?? value;
 const kindName = (value: string) => kinds.find(([key]) => key === value)?.[1] ?? value;
 const stageFilter = (value: string) => router.get('/journal', value ? { action: value } : {}, { preserveState: true, replace: true });
@@ -107,7 +107,7 @@ const stageFilter = (value: string) => router.get('/journal', value ? { action: 
     <template v-else-if="type === 'audit'">
       <div class="page-head"><div><h1>{{ t('Journal d’audit') }}</h1><p>{{ t('Consultations de profils, exports, téléchargements et changements de décision.') }}</p></div></div>
       <div class="toolbar"><div class="field"><label for="audit-action">{{ t('Type d’action') }}</label><select id="audit-action" :value="filter ?? ''" @change="stageFilter(($event.target as HTMLSelectElement).value)"><option value="">{{ t('Toutes') }}</option><option value="candidate.">{{ t('Candidats') }}</option><option value="application.">{{ t('Candidatures') }}</option><option value="decision.">{{ t('Décisions') }}</option><option value="file.">{{ t('Fichiers') }}</option><option value="user.">{{ t('Équipe') }}</option><option value="settings.">{{ t('Paramètres') }}</option></select></div></div>
-      <div class="table-wrap"><table class="ledger"><thead><tr><th>{{ t('Date') }}</th><th>{{ t('Qui') }}</th><th>{{ t('Action') }}</th><th>{{ t('Objet') }}</th><th>{{ t('Adresse IP') }}</th></tr></thead><tbody><tr v-for="log in logs?.data" :key="log.id"><td>{{ formatDate(log.created_at) }}</td><td>{{ log.user ?? '—' }}</td><td><code>{{ log.action }}</code></td><td>{{ log.resource_type }}{{ log.resource_id ? ` #${log.resource_id}` : '' }}</td><td class="muted">{{ log.ip }}</td></tr><tr v-if="!logs?.data.length"><td colspan="5" class="muted">{{ t('Aucun résultat.') }}</td></tr></tbody></table></div>
+      <div class="table-wrap"><table class="ledger"><thead><tr><th>{{ t('Date') }}</th><th>{{ t('Qui') }}</th><th>{{ t('Action') }}</th><th>{{ t('Objet') }}</th><th>{{ t('Adresse IP') }}</th></tr></thead><tbody><tr v-for="log in logs?.data" :key="log.id"><td>{{ formatDate(log.created_at) }}</td><td>{{ log.user ?? '-' }}</td><td><code>{{ log.action }}</code></td><td>{{ log.resource_type }}{{ log.resource_id ? ` #${log.resource_id}` : '' }}</td><td class="muted">{{ log.ip }}</td></tr><tr v-if="!logs?.data.length"><td colspan="5" class="muted">{{ t('Aucun résultat.') }}</td></tr></tbody></table></div>
       <nav class="pagination" :aria-label="t('Pages')"><Link v-for="item in logs?.links" :key="item.label" :href="item.url ?? '#'"><span v-html="item.label" /></Link></nav>
     </template>
 

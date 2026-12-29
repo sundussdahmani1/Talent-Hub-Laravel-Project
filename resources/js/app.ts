@@ -16,7 +16,7 @@ createInertiaApp({
   setup({ el, App, props, plugin }) {
     createApp({ render: () => h(App, props) }).use(plugin).use(createPinia()).mount(el);
   },
-  progress: { color: '#b71942' },
+  progress: { color: '#b8862b' },
 });
 
 router.on('navigate', (event) => {
